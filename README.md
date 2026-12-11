@@ -45,6 +45,10 @@ RealmImportだけすれば良いので ansible_var.yaml の `ocp4_etx_app_platfo
 #### noobaa (OpenShift Data Foundation) がインストール済みの場合
 `ocp4_etx_app_platform_noobaa_install` を `false` に設定する。
 
+AWS S3 を使う場合は、
+`ocp4_etx_app_platform_noobaa_enable` を `false` に設定しインストールもbucketの作成も行わないようにする。
+
+
 ### 2. 親アプリ用 Helm Chart 用 values.yaml の作成
 
 values.yaml.j2 から values.yaml を生成
