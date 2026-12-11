@@ -1,0 +1,16 @@
+nameOverride: ""
+
+name: rhtpa-operator
+namespace: ""
+
+subscription:
+  channel: stable-v3
+  installPlanApproval: Automatic
+  name: rhtpa-operator
+  source: redhat-operators
+  sourceNamespace: openshift-marketplace
+
+argocd:
+  enabled: true
+  operator:
+    syncwave: "2"

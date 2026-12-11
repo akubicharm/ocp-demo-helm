@@ -1,0 +1,12 @@
+nameOverride: ""
+
+name: ""
+namespace: ""
+
+argocd:
+  enabled: true
+  operator:
+    syncwave: "2"
+
+oidc:
+  issuerUrl: ""

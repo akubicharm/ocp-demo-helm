@@ -1,0 +1,19 @@
+nameOverride: "keycloak"
+fullnameOverride: ""
+
+namespace: ""
+
+keycloak:
+  subscription:
+    channel: stable-v26.6
+    installPlanApproval: Automatic
+    name: rhbk-operator
+    source: redhat-operators
+    sourceNamespace: openshift-marketplace
+
+argocd:
+  enabled: true
+  operatorgroup:
+    syncwave: "-4"
+  operator:
+    syncwave: "-4"
