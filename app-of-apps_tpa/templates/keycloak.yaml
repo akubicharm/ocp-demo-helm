@@ -19,19 +19,19 @@ spec:
     helm:
       valuesObject:
         keycloak-operator:
-          enabled: {{ .Values.keycloak.installed | not }}
+          enabled: {{ .Values.keycloak.install }}
           keycloak:
             subscription:
               source: {{ include "app-of-apps.operatorSource" . }}
         keycloak:
-          enabled: {{ .Values.keycloak.installed | not }}
+          enabled: {{ .Values.keycloak.install }}
           nameOverride: {{ .Values.keycloak.crName }}
           route:
             host: {{ .Values.keycloak.route.host }}
           ingress:
             enabled: {{ .Values.keycloak.externalAccess }}
         keycloak-db:
-          enabled: {{ .Values.keycloak.installed | not }}            
+          enabled: {{ .Values.keycloak.install }}            
         keycloak-realm-import:
           enabled: true
           keycloak:

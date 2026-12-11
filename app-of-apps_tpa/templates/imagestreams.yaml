@@ -1,40 +1,17 @@
----
-apiVersion: image.openshift.io/v1
-kind: ImageStream
-metadata:
-  name: postgresql-18
-  namespace: openshift
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+{{ include "app-of-apps.metadata" (dict "name" .Values.imagestream.name "namespace" .Values.argocd.namespace "syncWave" "1") }}
 spec:
-  lookupPolicy:
-    # PodやDeploymentのspec.containers[].imageで "postgresql-18:latest" と短縮名で参照可能にする
-    local: true
-  tags:
-    - name: latest
-      from:
-        kind: DockerImage
-        name: registry.redhat.io/rhel10/postgresql-18:latest
-      importPolicy:
-        # 定期的にレジストリの更新を確認して自動インポートする（不要な場合はfalse）
-        scheduled: true
-      referencePolicy:
-        # Source: 外部レジストリ(registry.redhat.io)から直接Pull
-        # Local: OpenShift内部レジストリ経由でPull
-        type: Source
----
-apiVersion: image.openshift.io/v1
-kind: ImageStream
-metadata:
-  name: postgresql
-  namespace: openshift
-spec:
-  lookupPolicy:
-    local: true
-  tags:
-    - name: latest
-      from:
-        kind: DockerImage
-        name: registry.redhat.io/rhel10/postgresql-18:latest
-      importPolicy:
-        scheduled: true
-      referencePolicy:
-        type: Source
+  destination:
+    namespace: {{ .Values.imagestream.namespace }}
+    server: https://kubernetes.default.svc
+  project: default
+  source:
+    path: imagestream
+    repoURL: {{ .Values.gitops.repoURL }}
+    targetRevision: {{ .Values.gitops.targetRevision }}
+    helm:
+      valueObject:
+        postgresql:
+          image: registry.redhat.io/rhel10/postgresql-18:latest
+{{ include "app-of-apps.syncPolicy" . | indent 2 }}
