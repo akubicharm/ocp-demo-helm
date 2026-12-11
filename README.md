@@ -5,6 +5,9 @@ ArgoCD の App of Apps パターンで環境を構築します。
 
 ## 〓 環境構築の手順
 
+
+作業の流れ
+
 1. インストールのパラメータを編集
 2. 親アプリのHelm Chartの values.yaml の作成
 3. OpenShift GitOpsがインストールされていない場合は、最初に OpenShift Gitops をインストール
@@ -13,13 +16,20 @@ ArgoCD の App of Apps パターンで環境を構築します。
 
 ### 1. インストールパラメータを編集
 
-複数のアプリケーションで同じ値を参照するので、最初に app_of_apps で利用する `values.yaml` をansibleで作成します。
+複数複数のアプリケーションで同じ値を参照するので、最初に app_of_apps で利用する `values.yaml` をansibleで作成します。
 
 - playbook : ansible_playbook.yaml
 - 変数定義 : ansible_var.yaml
 - jinja2 テンプレート : values.yaml.j2
 
 環境固有の値の変更は、ansible_var.yaml を変更します。直接 values.yaml は編集しません。
+
+
+#### テンプレート ansible_var_temlate.yaml をコピーして ansible_var.yaml を作成
+
+```
+cp ansible_var_template.yaml ansible_var.yaml
+```
 
 #### 参照先のGitRepositoryを変更する（必須ではない）
 
@@ -36,7 +46,7 @@ ArgoCD の App of Apps パターンで環境を構築します。
 values.yaml を編集せずにansible-playbook 実行時のパラメータで指定することも可能です。
 
 ```
-ansible-playbook ansible_playbook.yaml -e "r_openshift_subdomain=apps.rosa.rosa-wxkd4.example.com r_openshift_api_server= api.rosa-wxkd4.example.com:443"
+ansible-playbook ansible_playbook.yaml -e "r_openshift_subdomain=apps.ocp.cluster.example.com r_openshift_api_server= api.ocp.cluster.example.com:443"
 ```
 
 #### keycloakがインストール済みの環境の場合
