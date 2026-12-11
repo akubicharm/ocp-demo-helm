@@ -1,0 +1,77 @@
+{{- if .Values.tpa.enabled }}
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+{{ include "app-of-apps.metadata" (dict "name" (printf "%s-prerequisites" .Values.tpa.name) "namespace" .Values.argocd.namespace "syncWave" "2") }}
+spec:
+  destination:
+    namespace: {{ .Values.tpa.namespace }}
+    server: https://kubernetes.default.svc
+  project: default
+  source:
+    path: trusted-profile-analyzer/charts/tpa-prerequisites
+    repoURL: {{ .Values.gitops.repoURL }}
+    targetRevision: {{ .Values.gitops.targetRevision }}
+    helm:
+      valuesObject:
+        pgsql:
+          user: {{ .Values.tpa.postgresql.user }}
+          password: {{ .Values.tpa.postgresql.password | quote }}
+          database: {{ .Values.tpa.postgresql.database }}
+        oidc:
+          issuerUrl: {{ .Values.tpa.oidcIssuer }}
+          tpaCli:
+            secret: {{ .Values.keycloak.client.tpaCli.secret | quote }}
+{{ include "app-of-apps.syncPolicy" . | indent 2 }}
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+{{ include "app-of-apps.metadata" (dict "name" (printf "%s-operator" .Values.tpa.name) "namespace" .Values.argocd.namespace "syncWave" "3") }}
+spec:
+  destination:
+    namespace: {{ .Values.tpa.namespace }}
+    server: https://kubernetes.default.svc
+  project: default
+  source:
+    path: trusted-profile-analyzer/tpa-operator
+    repoURL: {{ .Values.gitops.repoURL }}
+    targetRevision: {{ .Values.gitops.targetRevision }}  
+    helm:
+      valuesObject:
+        namespace: {{ .Values.tpa.namespace }}
+        rhtpa-operator:
+          subscription:
+            source: {{ include "app-of-apps.operatorSource" . }}
+            channel: {{ .Values.tpa.subscription.channel }}
+
+{{ include "app-of-apps.syncPolicy" . | indent 2 }}
+
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+{{ include "app-of-apps.metadata" (dict "name" .Values.tpa.name "namespace" .Values.argocd.namespace "syncWave" "4") }}
+spec:
+  destination:
+    namespace: {{ .Values.tpa.namespace }}
+    server: https://kubernetes.default.svc
+  project: default
+  source:
+    path: trusted-profile-analyzer/tpa
+    repoURL: {{ .Values.gitops.repoURL }}
+    targetRevision: {{ .Values.gitops.targetRevision }}  
+    helm:
+      valuesObject:
+        namespace: {{ .Values.tpa.namespace }}
+        name: {{ .Values.tpa.name }}
+        appDomain: {{ .Values.tpa.appDomain }}
+        oidc:
+          issuerUrl: {{ .Values.tpa.oidcIssuer }}
+        postgresql:
+          user: {{ .Values.tpa.postgresql.user }}
+          password: {{ .Values.tpa.postgresql.password | quote }}
+          database: {{ .Values.tpa.postgresql.database }}
+        s3:
+          region: {{ .Values.tpa.s3.region }}
+
+{{ include "app-of-apps.syncPolicy" . | indent 2 }}
+{{- end }}
