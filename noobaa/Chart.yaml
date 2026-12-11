@@ -8,6 +8,7 @@ dependencies:
   - name: noobaa-operator
     version: 0.1.0
     repository: file://noobaa-operator
+    condition: install
   - name: noobaa
     version: 0.1.0
     repository: file://noobaa
