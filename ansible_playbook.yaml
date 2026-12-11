@@ -1,0 +1,12 @@
+---
+
+- name: generate value.yaml for app-of-apps
+  hosts: localhost
+  gather_facts: false
+  vars_files:
+    - ansible_var.yaml
+  tasks:
+    - name: Generate values.yaml for app-of-apps
+      template:
+        src: values.yaml.j2
+        dest: app-of-apps_tpa/values.yaml

@@ -1,0 +1,17 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+{{ include "app-of-apps.metadata" (dict "name" .Values.imagestream.name "namespace" .Values.argocd.namespace "syncWave" "1") }}
+spec:
+  destination:
+    namespace: {{ .Values.imagestream.namespace }}
+    server: https://kubernetes.default.svc
+  project: default
+  source:
+    path: imagestream
+    repoURL: {{ .Values.gitops.repoURL }}
+    targetRevision: {{ .Values.gitops.targetRevision }}
+    helm:
+      valueObject:
+        postgresql:
+          image: registry.redhat.io/rhel10/postgresql-18:latest
+{{ include "app-of-apps.syncPolicy" . | indent 2 }}

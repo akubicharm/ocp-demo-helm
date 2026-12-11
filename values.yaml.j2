@@ -1,0 +1,303 @@
+gitops:
+  repoURL: {{ ocp4_etx_app_platform_gitops_repo }}
+  targetRevision: {{ ocp4_etx_app_platform_gitops_repo_tag }}
+
+argocd:
+  namespace: openshift-gitops
+
+imagestream:
+  name: imagestream
+  namespace: openshift
+
+# Operator version pinning via custom CatalogSource.
+# When enabled, a snapshot of the Red Hat operator catalog is deployed
+# and all operator subscriptions use it instead of the live catalog.
+catalogSource:
+  enabled: false
+  name: redhat-operators-snapshot
+  namespace: openshift-marketplace
+  image: quay.io/rhpds/olm_snapshot_redhat_catalog
+  tag: v4.22_2026_11_16
+  displayName: "Red Hat Operators (Snapshot)"
+  publisher: "Red Hat Demo Platform"
+  grpcPodConfig:
+    extractContent:
+      catalogDir: /configs
+      cacheDir: /tmp/cache
+
+cluster:
+  subdomain: {{ r_openshift_subdomain }}
+  apiServer: {{ r_openshift_api_server }}
+
+common:
+  password: "{{ common_password }}"
+
+vault:
+  name: vault
+  namespace: vault
+  authNamespace: default
+  secrets:
+    gitlab:
+      rootPassword: "{{ ocp4_etx_app_platform_gitlab_config_root_password }}"
+    keycloak:
+      clientId: backstage
+      pluginClientId: backstage-plugin
+      clientSecret: "{{ ocp4_etx_app_platform_rhbk_client_backstage_secret }}"
+      pluginClientSecret: "{{ ocp4_etx_app_platform_rhbk_client_backstage_plugin_secret }}"
+      openshiftClientSecret: "{{ ocp4_etx_app_platform_rhbk_client_openshift_secret }}"
+    rhdh:
+      argocdPassword: "{{ openshift_gitops_admin_password }}"
+      postgresqlPassword: password
+    orchestrator:
+      token: "{{ ocp4_etx_app_platform_orchestrator_token }}"
+    common:
+      password: "{{ common_password }}"
+    litellm:
+      apiUrl: "{{ ocp4_etx_app_platform_litellm_api_url }}"
+      apiKey: "{{ ocp4_etx_app_platform_litellm_api_key }}"
+    sonarqube:
+      adminPassword: "{{ common_password }}"
+    kafka:
+      userPassword: "{{ common_password }}"
+    tpa:
+      cliClientSecret: ""
+
+externalSecrets:
+  name: external-secrets
+  namespace: external-secrets
+
+openshiftPipelines:
+  name: openshift-pipelines
+  namespace: openshift-operators
+
+openshiftGitops:
+  name: openshift-gitops
+  namespace: openshift-gitops
+  subscription:
+    channel: {{ ocp4_etx_app_platform_openshift_gitops_operator_channel }}  
+
+openshiftServerless:
+  name: openshift-serverless
+  namespace: openshift-serverless
+
+serviceMesh:
+  name: service-mesh
+  namespace: openshift-operators
+
+noobaa:
+  enable: {{ ocp4_etx_app_platform_noobaa_enable }}
+  operator:
+    install: {{ ocp4_etx_app_platform_noobaa_install }}
+  name: noobaa
+  namespace: openshift-storage
+
+gitlab:
+  name: gitlab
+  namespace: gitlab
+  host: {{ ocp4_etx_app_platform_gitlab_config_host }}
+  smtp:
+    host: {{ ocp4_etx_app_platform_gitlab_config_smtp_host }}
+  ssh:
+    host: {{ ocp4_etx_app_platform_gitlab_config_ssh_host }}
+  rootPassword: "{{ ocp4_etx_app_platform_gitlab_config_root_password }}"
+  usersPassword: "{{ ocp4_etx_app_platform_gitlab_config_users_password }}"
+  cluster:
+    subdomain: {{ r_openshift_subdomain }}
+  gitops:
+    namespace: {{ ocp4_etx_app_platform_rhdh_gitops_namespace }}
+  quay:
+    host: {{ ocp4_etx_app_platform_quay_registry_host }}
+
+keycloak:
+  install: {{ ocp4_etx_app_platform_rhbk_install }}
+  disabled: false
+  name: keycloak
+  namespace: keycloak
+  crName: keycloak
+  externalAccess: false
+  route:
+    host: {{ ocp4_etx_app_platform_rhbk_host }}.{{ r_openshift_subdomain }}
+  realm:
+    name: backstage
+  client:
+    backstage:
+      name: backstage
+      redirectUri: ""
+      webOrigin: ""
+      secret: "{{ ocp4_etx_app_platform_rhbk_client_backstage_secret }}"
+    backstagePlugin:
+      name: backstage-plugin
+      secret: "{{ ocp4_etx_app_platform_rhbk_client_backstage_plugin_secret }}"
+    openshift:
+      name: openshift
+      redirectUri: "https://oauth-openshift.{{ r_openshift_subdomain }}/oauth2callback/developers"
+      secret: "{{ ocp4_etx_app_platform_rhbk_client_openshift_secret }}"
+    tpaCli:
+      name: tpa-cli
+      secret: "{{ ocp4_etx_app_platform_rhbk_client_tpa_secret }}"
+  users:
+    password: "{{ ocp4_etx_app_platform_rhbk_user_password }}"
+
+quay:
+  name: quay
+  namespace: quay-registry
+  host: {{ ocp4_etx_app_platform_quay_registry_host }}
+  adminUser: quayadmin
+  adminUserPassword: "{{ ocp4_etx_app_platform_quay_admin_user_password }}"
+  organizations: {{ ocp4_etx_app_platform_quay_organizations }}
+  users: {{ ocp4_etx_app_platform_quay_users | to_json }}
+
+developerHub:
+  name: developer-hub
+  namespace: rhdh
+  subscription:
+    channel: {{ ocp4_etx_app_platform_developer_hub_subscription_channel }}
+  config:
+    backstage:
+      host: backstage-developer-hub-{{ ocp4_etx_app_platform_developer_hub_namespace }}.{{ r_openshift_subdomain }}
+    gitlab:
+      host: {{ ocp4_etx_app_platform_gitlab_config_host }}
+    argocd:
+      host: {{ ocp4_etx_app_platform_rhdh_gitops_name }}-server-{{ ocp4_etx_app_platform_rhdh_gitops_namespace }}.{{ r_openshift_subdomain }}
+    kubernetes:
+      apiUrl: {{ r_openshift_api_server }}
+    keycloak:
+      host: {{ ocp4_etx_app_platform_rhbk_host }}.{{ r_openshift_subdomain }}
+      realm: backstage
+      loginRealm: backstage
+  application:
+    git:
+      host: {{ ocp4_etx_app_platform_developer_hub_config_git_host }}
+      group: {{ ocp4_etx_app_platform_developer_hub_config_git_group }}
+      repo: {{ ocp4_etx_app_platform_developer_hub_config_git_repo }}
+      revision: {{ ocp4_etx_app_platform_developer_hub_config_git_revision }}
+
+rhdhGitops:
+  name: rhdh-gitops
+  namespace: rhdh-gitops
+  password: "{{ ocp4_etx_app_platform_rhdh_gitops_password }}"
+
+rhdh:
+  name: backstage-bootstrap
+  namespace: backstage
+  configTemplate:
+    gitlab:
+      rootPassword: "{{ ocp4_etx_app_platform_gitlab_config_root_password }}"
+      host: {{ ocp4_etx_app_platform_gitlab_config_host }}
+    backstage:
+      host: backstage-developer-hub-{{ ocp4_etx_app_platform_rhdh_namespace }}.{{ r_openshift_subdomain }}
+    keycloak:
+      host: {{ ocp4_etx_app_platform_rhbk_host }}.{{ r_openshift_subdomain }}
+      realm: backstage
+      loginRealm: backstage
+      clientId: backstage-plugin
+      clientSecret: "{{ ocp4_etx_app_platform_rhbk_client_backstage_plugin_secret }}"
+    gitops:
+      host: {{ ocp4_etx_app_platform_rhdh_gitops_name }}-server-{{ ocp4_etx_app_platform_rhdh_gitops_namespace }}.{{ r_openshift_subdomain }}
+    kubernetes:
+      api: {{ r_openshift_api_server }}
+    cluster:
+      subdomain: {{ r_openshift_subdomain }}
+  application:
+    gitops:
+      namespace: openshift-gitops
+    helm:
+      version: 1.8.2
+      values:
+        git:
+          host: {{ ocp4_etx_app_platform_gitlab_config_host }}
+
+# tpa.name が GitOpsのApplication名になっちゃうから、後で server から tpaに変更する
+tpa:
+  subscription:
+    channel: {{ ocp4_etx_app_platform_rhtpa_subscription_channel }}
+  enabled: true
+  name: tpa
+  namespace: trusted-profile-analyzer
+  #appDomain: https://server-{{ ocp4_etx_app_platform_rhdh_namespace }}.{{ r_openshift_subdomain }}
+  appDomain: -trusted-profile-analyzer.{{ r_openshift_subdomain }}
+  oidcIssuer: https://{{ ocp4_etx_app_platform_rhtpa_oidc_issuer }}
+  postgresql:
+    user: trustify
+    database: trustify
+    password: trustify
+  s3:
+    region: htt://s3.openshift-storage.svc
+    bucket: trustify
+
+rhtas:
+  name: trusted-artifact-signer
+  namespace: trusted-artifact-signer
+  instance: securesign
+  oidcIssuer: {{ ocp4_etx_app_platform_rhtas_oidc_issuer }}
+  rootCert:
+    email: admin@rhdemo.com
+    org: {{ ocp4_etx_app_platform_rhtas_root_cert_org }}
+
+openshiftOAuth:
+  disabled: false
+  name: openshift-oauth
+  namespace: openshift-config
+
+kubernetesImagepuller:
+  name: kubernetes-imagepuller
+  namespace: openshift-operators
+
+devspaces:
+  enabled: true
+  name: devspaces
+  namespace: openshift-devspaces
+
+infraAppOfApps:
+  name: infra-app-of-apps
+
+amqStreams:
+  enabled: true
+  name: amq-streams
+  namespace: kafka
+
+acs:
+  enabled: true
+  name: acs
+  namespace: stackrox
+  clusterName: local-cluster
+  adminPassword: ""
+
+parasolRbac:
+  name: parasol-rbac
+  namespace: parasol-insurance-dev
+
+parasolInsurance:
+  name: parasol-insurance
+  namespace: parasol-insurance-dev
+
+openvsx:
+  name: openvsx
+  namespace: che-openvsx
+
+sonarqube:
+  name: sonarqube
+  namespace: sonarqube
+
+jiraStub:
+  name: jira-stub
+  namespace: rhdh
+
+orchestrator:
+  name: orchestrator
+  namespace: backstage
+  backstage:
+    backend:
+      url: https://backstage-developer-hub-{{ ocp4_etx_app_platform_rhdh_namespace }}.{{ r_openshift_subdomain }}
+  openshift:
+    url: {{ r_openshift_api_server }}
+  gitlab:
+    url: https://{{ ocp4_etx_app_platform_gitlab_config_host }}
+
+orchestratorWorkflows:
+  name: orchestrator-workflows
+  namespace: rhdh
+
+ztunnelHealer:
+  name: ztunnel-healer
+  namespace: istio-mesh-tools
