@@ -6,7 +6,7 @@ ArgoCD の App of Apps パターンで環境を構築します。
 ## 〓 環境構築の手順
 
 1. インストールのパラメータを編集
-2. 親 Helm Chart 用 values.yaml の作成
+2. 親アプリのHelm Chartの values.yaml の作成
 3. OpenShift GitOpsがインストールされていない場合は、最初に OpenShift Gitops をインストール
 4. 構築対象の app_of_apps ディレクトリでインストールを実行
 
@@ -23,7 +23,7 @@ ArgoCD の App of Apps パターンで環境を構築します。
 
 #### 参照先のGitRepositoryを変更する（必須ではない）
 
-子 Helm Chart の参照先を変更する場合は、以下のパラメータを変更します。
+子アプリの Helm Chart の参照先を変更する場合は、以下のパラメータを変更します。
 
 - ocp4_etx_app_platform_gitops_repo
 - ocp4_etx_app_platform_gitops_repo_tag
@@ -36,22 +36,24 @@ ArgoCD の App of Apps パターンで環境を構築します。
 values.yaml を編集せずにansible-playbook 実行時のパラメータで指定することも可能です。
 
 ```
-ansible-playbook ansible_playbook.yaml -e "r_openshift_subdomain=apps.rosa.rosa-wxkd4.8raa.p3.openshiftapps.com r_openshift_api_server= api.rosa-wxkd4.8raa.p3.openshiftapps.com:443"
+ansible-playbook ansible_playbook.yaml -e "r_openshift_subdomain=apps.rosa.rosa-wxkd4.example.com r_openshift_api_server= api.rosa-wxkd4.example.com:443"
 ```
 
 #### keycloakがインストール済みの環境の場合
-RelmImportだけすれば良いので ansible_var.yaml の `ocp4_etx_app_platform_rhbk_installed` を true に設定する。
+RealmImportだけすれば良いので ansible_var.yaml の `ocp4_etx_app_platform_rhbk_installed` を true に設定する。
 
 #### noobaa (OpenShift Data Foundation) がインストール済みの場合
 `ocp4_etx_app_platform_noobaa_install` を `false` に設定する。
 
-### 2. 親 Helm Chart 用 values.yaml の作成
+### 2. 親アプリ用 Helm Chart 用 values.yaml の作成
 
 values.yaml.j2 から values.yaml を生成
 
 ```
 ansible-playbook ansible_playbook.yaml
 ```
+
+`app-of-apps_tpa/values.yaml` が作成されます。
 
 values.yaml を編集せずにOpenShift のドメインなどをパラメータで変更したい場合は、ansible-playbook 実行時のパラメータで指定することも可能。
 
@@ -71,12 +73,11 @@ helm template . | oc apply -f -
 app-of-apps_XXX ディレクトリでインストールします。
 
 デプロイ中の進捗状況は、ArgoCDのダッシュボードから確認できます。
-
-- ArgoCDのユーザとパスワードの取得は、`openshift-gitops` プロジェクトの `openshift-gitops-cluster` シークレットを参照
+- ArgoCD のユーザとパスワードの取得は、`openshift-gitops` プロジェクトの `openshift-gitops-cluster` シークレットを参照
 
 ## 〓 Red Hat Trusted Profile Analyzer のインストール
 
-- 親チャートディレクトリ : app-of-apps_tpa
+- 親アプリディレクトリ : app-of-apps_tpa
 
 ### 依存コンポーネント
 - keycloak
