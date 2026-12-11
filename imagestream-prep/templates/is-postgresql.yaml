@@ -1,0 +1,18 @@
+---
+apiVersion: image.openshift.io/v1
+kind: ImageStream
+metadata:
+  name: postgresql
+  namespace: openshift
+spec:
+  lookupPolicy:
+    local: true
+  tags:
+    - name: latest
+      from:
+        kind: DockerImage
+        name: {{ .Values.postgresql.image }}
+      importPolicy:
+        scheduled: true
+      referencePolicy:
+        type: Source
