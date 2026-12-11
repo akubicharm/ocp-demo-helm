@@ -50,7 +50,7 @@ ansible-playbook ansible_playbook.yaml -e "r_openshift_subdomain=apps.ocp.cluste
 ```
 
 #### keycloakがインストール済みの環境の場合
-RealmImportだけすれば良いので ansible_var.yaml の `ocp4_etx_app_platform_rhbk_installed` を true に設定する。
+RealmImportだけすれば良いので ansible_var.yaml の `ocp4_etx_app_platform_rhbk_install` を false に設定する。
 
 #### noobaa (OpenShift Data Foundation) がインストール済みの場合
 `ocp4_etx_app_platform_noobaa_install` を `false` に設定する。
