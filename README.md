@@ -98,6 +98,48 @@ app-of-apps_XXX ディレクトリでインストールします。
 - noobaa
 - postgresql
 
+```mermaid
+C4Container
+    title Red Hat Trusted Profile Analyzer (RHTPA) - Container Diagram
+
+    Person(dev, "開発者 / DevSecOps", "SBOMの登録・脆弱性やVEXの検索・分析を行う")
+    System_Ext(cicd, "CI/CD・IDE連携", "Red Hat Dependency Analytics (RHDA) / パイプライン")
+    System_Ext(ext_feeds, "外部脆弱性データソース", "Red Hat CSAF/VEX, CVE, OSV, GitHub Advisories")
+
+    System_Boundary(auth_boundary, "Identity & Access Management") {
+        Container(keycloak, "Red Hat build of Keycloak", "OIDC / OAuth 2.0 IdP", "ユーザー認証(SSO)とAPIクライアントのトークン発行・認可管理")
+    }
+    System_Boundary(rhtpa_boundary, "Red Hat Trusted Profile Analyzer (RHTPA)") {
+        Container(tpa_server, "TPA Server (API & Web UI)", "Rust / Web UI / REST API", "SBOMのアップロード・クエリ、脆弱性マッチング、Webコンソールを提供")
+        Container(tpa_importer, "TPA Importer", "Rust Worker", "外部ソースからCVE・CSAF・VEX・OSVデータを定期取得して取り込む")
+        Container(tpa_migrator, "Database Migration Job", "Kubernetes Job / CLI", "PostgreSQLのスキーマ初期化・マイグレーションを実行")
+    }
+
+    System_Boundary(db_boundary, "Database Infrastructure") {
+        ContainerDb(postgres, "PostgreSQL", "PostgreSQL 15+", "SBOM、脆弱性、アドバイザリデータ、メタデータを永続化")
+    }    
+
+
+    %% ユーザー・外部システムからのアクセス
+    Rel(dev, tpa_server, "ブラウザでアクセス・操作", "HTTPS")
+    Rel(cicd, tpa_server, "SBOM登録・脆弱性分析APIを実行", "HTTPS / REST API")
+
+    %% 認証・認可 (Keycloak)
+    Rel(dev, keycloak, "ログイン認証 (OIDC)", "HTTPS")
+    Rel(cicd, keycloak, "アクセストークン取得 (Client Credentials)", "HTTPS")
+    Rel(tpa_server, keycloak, "OIDCディスカバリ・JWTトークン検証", "HTTPS")
+
+    %% データベース連携 (PostgreSQL)
+    Rel(tpa_server, postgres, "SBOM・脆弱性データの読み書き", "TCP / SQL (TLS)")
+    Rel(tpa_importer, postgres, "取得したアドバイザリ・CVEデータの書き込み", "TCP / SQL (TLS)")
+    Rel(tpa_migrator, postgres, "スキーマ定義の適用", "TCP / SQL (TLS)")
+
+    %% 外部フィード連携
+    Rel(tpa_importer, ext_feeds, "脆弱性・アドバイザリデータを定期取得", "HTTPS")
+
+    UpdateLayoutConfig($c4ShapeInRow="3", $c4BoundaryInRow="1")
+```
+
 ### インストール
 
 #### 1. 「〓　環境構築の手順」セクションに記載の 1 〜 3 を実施
