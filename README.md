@@ -170,6 +170,11 @@ helm temlate . -s templates/noobaa.yaml
 ```
 helm template . -s templates/tpa.yaml
 ```
+### 利用
+
+Trusted Profile Analyzerの認証用 Keycloak に `Backstage` レルムが作成されます。
+- ポータルへのログインは `Backstage` レルムに登録されたユーザで行います。
+- API呼び出しをする場合は`Backstage` レルムの `tpa-cli` クライアントの Client ID と Client Secret を使って Token を取得して API を呼び出します。
 
 
 ## 〓 Tips
