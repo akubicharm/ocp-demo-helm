@@ -2,7 +2,7 @@
 
 
 r_openshift_subdomain: apps.ocp.com
-r_openshift_api_server: api.ocp..com:6443
+r_openshift_api_server: api.ocp.com:6443
 
 common_password: "password"
 openshift_gitops_admin_password: "{{ common_password }}"
